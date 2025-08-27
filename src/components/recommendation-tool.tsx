@@ -1,24 +1,91 @@
 'use client';
 
-import { useState, useTransition, useRef } from 'react';
+import { useState, useTransition, useRef, useEffect } from 'react';
 import { getRecommendation, type FormState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Lightbulb, LoaderCircle, Terminal } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Lightbulb, LoaderCircle, Terminal, Bot, User } from 'lucide-react';
+
+type Message = {
+  id: number;
+  sender: 'user' | 'bot';
+  content: React.ReactNode;
+};
 
 export function RecommendationTool() {
-  const [state, setState] = useState<FormState | null>(null);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 1,
+      sender: 'bot',
+      content: 'Halo, saya Yukdigitalz Assist. Apakah ada yang bisa saya bantu?',
+    },
+  ]);
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
 
   const handleSubmit = (formData: FormData) => {
+    const problemDescription = formData.get('problemDescription') as string;
+    if (!problemDescription.trim()) return;
+
+    const newUserMessage: Message = {
+      id: Date.now(),
+      sender: 'user',
+      content: problemDescription,
+    };
+    setMessages(prev => [...prev, newUserMessage]);
+
     startTransition(async () => {
       const result = await getRecommendation(formData);
-      setState(result);
-      if (result.success) {
-        formRef.current?.reset();
+      
+      let newBotMessage: Message;
+      if (result.success && result.data) {
+        newBotMessage = {
+          id: Date.now() + 1,
+          sender: 'bot',
+          content: (
+            <Card className="bg-primary/10 border-primary/20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-primary">
+                  <Lightbulb className="h-6 w-6" />
+                  Our Recommendation
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h3 className="font-bold text-xl">{result.data.serviceRecommendation}</h3>
+                  <p className="text-muted-foreground mt-1">{result.data.justification}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ),
+        };
+      } else {
+        newBotMessage = {
+          id: Date.now() + 1,
+          sender: 'bot',
+          content: (
+            <Alert variant="destructive">
+              <Terminal className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{result.message}</AlertDescription>
+            </Alert>
+          ),
+        };
+      }
+      setMessages(prev => [...prev, newBotMessage]);
+
+      if (formRef.current) {
+        formRef.current.reset();
       }
     });
   };
@@ -34,37 +101,48 @@ export function RecommendationTool() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in-50 duration-300">
-      <div className="rounded-lg border bg-card text-card-foreground p-4 mb-4">
-        <p className="text-muted-foreground">Halo, saya Yukdigitalz Assist. Apakah ada yang bisa saya bantu?</p>
-      </div>
-      
-      {state && !state.success && state.message && (
-        <Alert variant="destructive">
-            <Terminal className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{state.message}</AlertDescription>
-        </Alert>
-      )}
-
-      {state && state.success && state.data && (
-        <Card className="bg-primary/10 border-primary/20 animate-in fade-in-50 duration-500">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-primary">
-                    <Lightbulb className="h-6 w-6" />
-                    Our Recommendation
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-bold text-xl">{state.data.serviceRecommendation}</h3>
-                    <p className="text-muted-foreground mt-1">{state.data.justification}</p>
+    <div className="flex flex-col h-full">
+      <div ref={chatContainerRef} className="flex-1 space-y-6 overflow-y-auto p-4 animate-in fade-in-50 duration-300">
+        {messages.map(message => (
+          <div key={message.id} className={`flex items-start gap-4 ${message.sender === 'user' ? 'justify-end' : ''}`}>
+            {message.sender === 'bot' && (
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="bg-primary text-primary-foreground">
+                  <Bot className="h-5 w-5"/>
+                </AvatarFallback>
+              </Avatar>
+            )}
+            <div className={`rounded-lg p-3 max-w-[80%] ${
+                message.sender === 'user'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-card text-card-foreground border'
+              }`}>
+              <div className="text-sm">{message.content}</div>
+            </div>
+            {message.sender === 'user' && (
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="bg-accent text-accent-foreground">
+                  <User className="h-5 w-5"/>
+                </AvatarFallback>
+              </Avatar>
+            )}
+          </div>
+        ))}
+        {isPending && (
+            <div className="flex items-start gap-4">
+                 <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                        <Bot className="h-5 w-5"/>
+                    </AvatarFallback>
+                </Avatar>
+                <div className="rounded-lg p-3 bg-card border">
+                    <LoaderCircle className="h-5 w-5 animate-spin text-primary" />
                 </div>
-            </CardContent>
-        </Card>
-      )}
+            </div>
+        )}
+      </div>
 
-      <form ref={formRef} action={handleSubmit} className="space-y-4 fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-3xl p-4 bg-background">
+      <form ref={formRef} action={handleSubmit} className="space-y-4 p-4 bg-background border-t">
         <div className="relative">
           <Textarea
             id="problemDescription"
@@ -73,15 +151,14 @@ export function RecommendationTool() {
             className="min-h-[50px] text-base pr-20"
             required
             onKeyDown={handleKeyDown}
+            disabled={isPending}
           />
           <Button type="submit" disabled={isPending} className="absolute right-2 top-1/2 -translate-y-1/2" size="lg">
-              {isPending ? (
-                  <>
-                  <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                  </>
-              ) : (
-                  'Kirim'
-              )}
+            {isPending ? (
+              <LoaderCircle className="h-4 w-4 animate-spin" />
+            ) : (
+              'Kirim'
+            )}
           </Button>
         </div>
       </form>
