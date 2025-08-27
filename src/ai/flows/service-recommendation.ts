@@ -15,6 +15,7 @@ const ServiceDetailsSchema = z.object({
   title: z.string().describe('Nama layanan.'),
   content: z.string().describe('Deskripsi detail layanan.'),
   price: z.string().describe('Informasi harga layanan.'),
+  url: z.string().describe('URL ke halaman layanan.'),
 });
 
 const RecommendServiceInputSchema = z.object({
@@ -44,41 +45,49 @@ const services = [
       title: "Layanan Website",
       content: "We build professional websites to enhance your business credibility. Options include Company Profiles, E-commerce Stores, and Landing Pages.",
       price: "Starts from IDR 2,500,000",
+      url: "https://yukdigitalz.com/jasa-pembuatan-website-terbaik-dan-profesional",
     },
     {
       title: "Layanan Ads",
       content: "Expand your reach with targeted advertising campaigns on platforms like Facebook, Instagram, and Google.",
       price: "Custom quote based on budget",
+      url: "https://yukdigitalz.com/services",
     },
     {
       title: "Layanan Redesain/Speed/SEO",
       content: "Improve your existing website's design, loading speed, and search engine ranking to attract and retain more visitors.",
       price: "Starts from IDR 1,500,000",
+      url: "https://yukdigitalz.com/services",
     },
     {
       title: "Layanan Undangan Digital",
       content: "Create beautiful and interactive digital invitations for your special events like weddings, birthdays, or corporate gatherings.",
       price: "Starts from IDR 500,000",
+      url: "https://yukdigitalz.com/services",
     },
     {
       title: "Layanan Fullstack",
       content: "Comprehensive development services covering both front-end and back-end for complex web applications.",
       price: "Project-based custom quote",
+      url: "https://yukdigitalz.com/services",
     },
     {
       title: "Layanan Kustom Plugin",
       content: "Need a specific feature for your WordPress site? We develop custom plugins tailored to your unique requirements.",
       price: "Starts from IDR 3,000,000",
+      url: "https://yukdigitalz.com/services",
     },
     {
       title: "Layanan Supporting",
       content: "Ongoing support and maintenance to ensure your website runs smoothly and securely.",
       price: "Monthly retainers available",
+      url: "https://yukdigitalz.com/services",
     },
     {
       title: "Layanan Belajar",
       content: "Join our classes to learn about digital marketing, website development, and more. Free and paid courses available.",
       price: "Free & Paid options",
+      url: "https://yukdigitalz.com/blog",
     },
   ];
 

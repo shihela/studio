@@ -80,9 +80,9 @@ export function RecommendationTool() {
                         <BadgeComponent variant="secondary">{result.data.serviceDetails.price}</BadgeComponent>
                     </CardContent>
                     <CardFooter>
-                        <a href="https://yukdigitalz.com" target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
+                        <a href={result.data.serviceDetails.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
                             <Link className="h-4 w-4" />
-                            Kunjungi Website Kami
+                            Kunjungi Halaman Layanan
                         </a>
                     </CardFooter>
                 </Card>
