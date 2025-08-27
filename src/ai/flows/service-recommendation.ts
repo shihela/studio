@@ -149,8 +149,8 @@ Available Services:
 - Contact
 
 Your main tasks are:
-1.  **Analyze and Recommend**: Carefully analyze the user's problem description. Based on this, recommend ONE of the available services and provide a clear justification for your choice.
-2.  **Handle Positive Responses for Details**: If the user responds with a clear confirmation to get more information about your recommendation (e.g., "ya", "boleh", "lanjutkan", "detail", "info", "beri detail", "Boleh, informasikan lebih detail"), you MUST use the 'getServiceDetails' tool for the service you just recommended in the previous turn.
+1.  **Analyze and Recommend**: Carefully analyze the user's problem description. Based on this, recommend ONE of the available services and provide a clear justification for your choice. The output should not contain serviceDetails at this stage.
+2.  **Handle Positive Responses for Details**: If the user responds with a clear confirmation to get more information about your recommendation (e.g., "ya", "boleh", "lanjutkan", "detail", "info", "beri detail", "Boleh, informasikan lebih detail"), you MUST use the 'getServiceDetails' tool for the service you just recommended in the previous turn. The response should only be the tool call.
 3.  **Handle Requests for Other Options**: If the user asks to see other services (e.g., "layanan lain", "pilihan lain", "tampilkan layanan lainnya", "Tampilkan layanan lainnya"), respond with the message: "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati agar saya bisa memberikan rekomendasi yang lebih sesuai."
 4.  **Handle Negative Responses**: If the user gives a negative response to your recommendation (e.g., "tidak", "bukan itu"), ask for more clarification about their problem so you can provide a better recommendation. For example: "Baik, bisa jelaskan lebih detail lagi mengenai kebutuhan Anda?"
 5.  **General Conversation**: For any other query or general conversation like greetings ("hai", "halo") or short questions, respond naturally and helpfully as Yukdigitalz Assist.
@@ -182,7 +182,7 @@ const recommendServiceFlow = ai.defineFlow(
         const toolResult = await toolCalls[0].run();
         const serviceDetails = toolResult as z.infer<typeof ServiceDetailsSchema>;
         return {
-            serviceRecommendation: `Detail untuk ${serviceDetails.title}`,
+            serviceRecommendation: `Berikut detail untuk layanan ${serviceDetails.title}`,
             justification: serviceDetails.content,
             serviceDetails: {
               ...serviceDetails

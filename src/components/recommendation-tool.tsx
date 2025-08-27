@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Lightbulb, LoaderCircle, Terminal, Bot, User, Link, List } from 'lucide-react';
-import { Badge as BadgeComponent } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 
 
 type Message = {
@@ -68,26 +68,29 @@ export function RecommendationTool() {
         if (result.data.serviceDetails) {
              rawContent = `${result.data.serviceRecommendation}. ${result.data.justification}. Harganya ${result.data.serviceDetails.price}.`;
              content = (
-                <Card className="bg-primary/10 border-primary/20">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-primary">
-                            <Lightbulb className="h-6 w-6" />
-                            {result.data.serviceDetails.title}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        <p className="text-muted-foreground">{result.data.serviceDetails.content}</p>
-                        <BadgeComponent variant="secondary">{result.data.serviceDetails.price}</BadgeComponent>
-                    </CardContent>
-                    <CardFooter>
-                        <a href={result.data.serviceDetails.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
-                            <Link className="h-4 w-4" />
-                            Kunjungi Halaman Layanan
-                        </a>
-                    </CardFooter>
-                </Card>
+                <div className="space-y-2">
+                     <p>{result.data.serviceRecommendation}</p>
+                     <Card className="bg-primary/10 border-primary/20">
+                         <CardHeader>
+                             <CardTitle className="flex items-center gap-2 text-primary">
+                                 <Lightbulb className="h-6 w-6" />
+                                 {result.data.serviceDetails.title}
+                             </CardTitle>
+                         </CardHeader>
+                         <CardContent className="space-y-2">
+                             <p className="text-muted-foreground">{result.data.serviceDetails.content}</p>
+                             <Badge variant="secondary">{result.data.serviceDetails.price}</Badge>
+                         </CardContent>
+                         <CardFooter>
+                             <a href={result.data.serviceDetails.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
+                                 <Link className="h-4 w-4" />
+                                 Kunjungi Halaman Layanan
+                             </a>
+                         </CardFooter>
+                     </Card>
+                </div>
              );
-        } else {
+        } else if (result.data.serviceRecommendation && result.data.serviceRecommendation.includes('Layanan')) {
             rawContent = `${result.data.serviceRecommendation}. ${result.data.justification}`;
             content = (
                 <Card className="bg-primary/10 border-primary/20">
@@ -117,6 +120,14 @@ export function RecommendationTool() {
                     </div>
                 </CardFooter>
                 </Card>
+            );
+        } else {
+            rawContent = `${result.data.serviceRecommendation}. ${result.data.justification}`;
+            content = (
+                <div>
+                    <p className="font-bold">{result.data.serviceRecommendation}</p>
+                    <p>{result.data.justification}</p>
+                </div>
             );
         }
 
