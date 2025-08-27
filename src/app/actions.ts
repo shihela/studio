@@ -4,7 +4,8 @@ import { recommendService, type RecommendServiceOutput } from '@/ai/flows/servic
 import { z } from 'zod';
 
 const schema = z.object({
-  problemDescription: z.string().min(10, { message: 'Please describe your problem in at least 10 characters.' }),
+  problemDescription: z.string().min(1, { message: 'Please describe your problem.' }),
+  history: z.string().optional(),
 });
 
 export type FormState = {
@@ -13,9 +14,15 @@ export type FormState = {
     success: boolean;
 };
 
+type ChatHistory = {
+  role: 'user' | 'model';
+  content: string;
+}[];
+
 export async function getRecommendation(formData: FormData): Promise<FormState> {
   const validatedFields = schema.safeParse({
     problemDescription: formData.get('problemDescription'),
+    history: formData.get('history'),
   });
 
   if (!validatedFields.success) {
@@ -24,9 +31,14 @@ export async function getRecommendation(formData: FormData): Promise<FormState> 
       success: false,
     };
   }
+  
+  const history: ChatHistory = validatedFields.data.history ? JSON.parse(validatedFields.data.history) : [];
 
   try {
-    const result = await recommendService({ problemDescription: validatedFields.data.problemDescription });
+    const result = await recommendService({ 
+        problemDescription: validatedFields.data.problemDescription,
+        history: history
+    });
     return { message: "Here's our recommendation:", data: result, success: true };
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';

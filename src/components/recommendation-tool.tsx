@@ -7,12 +7,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Lightbulb, LoaderCircle, Terminal, Bot, User } from 'lucide-react';
+import { Lightbulb, LoaderCircle, Terminal, Bot, User, Badge } from 'lucide-react';
+import { Badge as BadgeComponent } from '@/components/ui/badge';
+
 
 type Message = {
   id: number;
   sender: 'user' | 'bot';
   content: React.ReactNode;
+  rawContent: string;
 };
 
 export function RecommendationTool() {
@@ -21,6 +24,7 @@ export function RecommendationTool() {
       id: 1,
       sender: 'bot',
       content: 'Halo, saya Yukdigitalz Assist. Apakah ada yang bisa saya bantu?',
+      rawContent: 'Halo, saya Yukdigitalz Assist. Apakah ada yang bisa saya bantu?',
     },
   ]);
   const [isPending, startTransition] = useTransition();
@@ -41,36 +45,67 @@ export function RecommendationTool() {
       id: Date.now(),
       sender: 'user',
       content: problemDescription,
+      rawContent: problemDescription,
     };
     setMessages(prev => [...prev, newUserMessage]);
+
+    const history = messages.map(m => ({
+        role: m.sender === 'user' ? 'user' : 'model',
+        content: m.rawContent,
+    }));
+    formData.append('history', JSON.stringify(history));
 
     startTransition(async () => {
       const result = await getRecommendation(formData);
       
       let newBotMessage: Message;
       if (result.success && result.data) {
+        let content;
+        let rawContent;
+        if (result.data.serviceDetails) {
+             rawContent = `${result.data.serviceRecommendation}. ${result.data.justification}. Harganya ${result.data.serviceDetails.price}.`;
+             content = (
+                <Card className="bg-primary/10 border-primary/20">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-primary">
+                            <Lightbulb className="h-6 w-6" />
+                            {result.data.serviceDetails.title}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                        <p className="text-muted-foreground">{result.data.serviceDetails.content}</p>
+                        <BadgeComponent variant="secondary">{result.data.serviceDetails.price}</BadgeComponent>
+                    </CardContent>
+                </Card>
+             );
+        } else {
+            rawContent = `${result.data.serviceRecommendation}. ${result.data.justification}`;
+            content = (
+                <Card className="bg-primary/10 border-primary/20">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-primary">
+                    <Lightbulb className="h-6 w-6" />
+                    Our Recommendation
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div>
+                    <h3 className="font-bold text-xl">{result.data.serviceRecommendation}</h3>
+                    <p className="text-muted-foreground mt-1">{result.data.justification}</p>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <p className='text-sm text-muted-foreground'>Apakah layanan ini tepat untuk kami informasikan lebih detail?</p>
+                </CardFooter>
+                </Card>
+            );
+        }
+
         newBotMessage = {
           id: Date.now() + 1,
           sender: 'bot',
-          content: (
-            <Card className="bg-primary/10 border-primary/20">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-primary">
-                  <Lightbulb className="h-6 w-6" />
-                  Our Recommendation
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <h3 className="font-bold text-xl">{result.data.serviceRecommendation}</h3>
-                  <p className="text-muted-foreground mt-1">{result.data.justification}</p>
-                </div>
-              </CardContent>
-              <CardFooter>
-                <p className='text-sm text-muted-foreground'>Apakah layanan ini tepat untuk kami informasikan lebih detail?</p>
-              </CardFooter>
-            </Card>
-          ),
+          content,
+          rawContent
         };
       } else {
         newBotMessage = {
@@ -83,6 +118,7 @@ export function RecommendationTool() {
               <AlertDescription>{result.message}</AlertDescription>
             </Alert>
           ),
+          rawContent: result.message
         };
       }
       setMessages(prev => [...prev, newBotMessage]);
