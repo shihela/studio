@@ -4,7 +4,7 @@ import { useState, useTransition, useRef, useEffect } from 'react';
 import { getRecommendation, type FormState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Lightbulb, LoaderCircle, Terminal, Bot, User } from 'lucide-react';
@@ -66,6 +66,9 @@ export function RecommendationTool() {
                   <p className="text-muted-foreground mt-1">{result.data.justification}</p>
                 </div>
               </CardContent>
+              <CardFooter>
+                <p className='text-sm text-muted-foreground'>Apakah layanan ini tepat untuk kami informasikan lebih detail?</p>
+              </CardFooter>
             </Card>
           ),
         };
