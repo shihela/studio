@@ -129,8 +129,8 @@ Available Services:
 
 Your main tasks are:
 1.  **Analyze and Recommend**: Carefully analyze the user's problem description. Based on this, recommend ONE of the available services and provide a clear justification for your choice.
-2.  **Handle Positive Responses for Details**: If the user responds with a clear confirmation to get more information about your recommendation (e.g., "ya", "boleh", "lanjutkan", "detail", "info", "beri detail"), you MUST use the 'getServiceDetails' tool for the service you just recommended.
-3.  **Handle Requests for Other Options**: If the user asks to see other services (e.g., "layanan lain", "pilihan lain", "tampilkan layanan lainnya"), respond with the message: "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati agar saya bisa memberikan rekomendasi yang lebih sesuai."
+2.  **Handle Positive Responses for Details**: If the user responds with a clear confirmation to get more information about your recommendation (e.g., "ya", "boleh", "lanjutkan", "detail", "info", "beri detail", "Boleh, informasikan lebih detail"), you MUST use the 'getServiceDetails' tool for the service you just recommended.
+3.  **Handle Requests for Other Options**: If the user asks to see other services (e.g., "layanan lain", "pilihan lain", "tampilkan layanan lainnya", "Tampilkan layanan lainnya"), respond with the message: "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati agar saya bisa memberikan rekomendasi yang lebih sesuai."
 4.  **Handle Negative Responses**: If the user gives a negative response to your recommendation (e.g., "tidak", "bukan itu"), ask for more clarification about their problem so you can provide a better recommendation. For example: "Baik, bisa jelaskan lebih detail lagi mengenai kebutuhan Anda?"
 5.  **General Conversation**: For any other query or general conversation, respond naturally and helpfully as Yukdigitalz Assist.
 6.  **Context is Key**: Always base your response on the provided conversation history to maintain context and provide relevant answers.
@@ -154,9 +154,11 @@ const recommendServiceFlow = ai.defineFlow(
   },
   async input => {
     const response = await prompt(input);
+
+    const toolCalls = response.toolCalls();
     
-    if (response.toolCalls && response.toolCalls.length > 0 && response.toolCalls[0].name === 'getServiceDetails') {
-        const toolResult = await response.toolCalls[0].run();
+    if (toolCalls && toolCalls.length > 0 && toolCalls[0].name === 'getServiceDetails') {
+        const toolResult = await toolCalls[0].run();
         const serviceDetails = toolResult as z.infer<typeof ServiceDetailsSchema>;
         return {
             serviceRecommendation: `Detail untuk ${serviceDetails.title}`,
@@ -167,7 +169,8 @@ const recommendServiceFlow = ai.defineFlow(
         };
     }
     
-    if (!response.output) {
+    const output = response.output();
+    if (!output) {
         // This can happen if the model decides to call a tool but the tool call fails
         // or if there's an issue with the model's response generation.
         return {
@@ -176,6 +179,6 @@ const recommendServiceFlow = ai.defineFlow(
         };
     }
     
-    return response.output;
+    return output;
   }
 );
