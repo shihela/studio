@@ -30,7 +30,7 @@ const RecommendServiceInputSchema = z.object({
 export type RecommendServiceInput = z.infer<typeof RecommendServiceInputSchema>;
 
 const RecommendServiceOutputSchema = z.object({
-  serviceRecommendation: z.string().describe('The recommended service for the user\u0e23s problem. Bisa juga berupa jawaban atas pertanyaan lanjutan.'),
+  serviceRecommendation: z.string().describe('The recommended service for the user\u0e23s problem. Bisa juga berupa jawaban atas pertanyaan lanjutan atau sapaan.'),
   justification: z.string().describe('The justification for the recommended service or a follow-up response.'),
   serviceDetails: ServiceDetailsSchema.optional().describe('Detail layanan jika pengguna meminta informasi lebih lanjut.'),
 });
@@ -132,7 +132,7 @@ Your main tasks are:
 2.  **Handle Positive Responses for Details**: If the user responds with a clear confirmation to get more information about your recommendation (e.g., "ya", "boleh", "lanjutkan", "detail", "info", "beri detail", "Boleh, informasikan lebih detail"), you MUST use the 'getServiceDetails' tool for the service you just recommended.
 3.  **Handle Requests for Other Options**: If the user asks to see other services (e.g., "layanan lain", "pilihan lain", "tampilkan layanan lainnya", "Tampilkan layanan lainnya"), respond with the message: "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati agar saya bisa memberikan rekomendasi yang lebih sesuai."
 4.  **Handle Negative Responses**: If the user gives a negative response to your recommendation (e.g., "tidak", "bukan itu"), ask for more clarification about their problem so you can provide a better recommendation. For example: "Baik, bisa jelaskan lebih detail lagi mengenai kebutuhan Anda?"
-5.  **General Conversation**: For any other query or general conversation, respond naturally and helpfully as Yukdigitalz Assist.
+5.  **General Conversation**: For any other query or general conversation like greetings ("hai", "halo") or short questions, respond naturally and helpfully as Yukdigitalz Assist.
 6.  **Context is Key**: Always base your response on the provided conversation history to maintain context and provide relevant answers.
 
 {{#if history}}
@@ -153,10 +153,10 @@ const recommendServiceFlow = ai.defineFlow(
     outputSchema: RecommendServiceOutputSchema,
   },
   async input => {
-    const response = await prompt(input);
+    const result = await prompt(input);
 
-    const toolCalls = response.toolCalls();
-    
+    const { toolCalls } = result;
+
     if (toolCalls && toolCalls.length > 0 && toolCalls[0].name === 'getServiceDetails') {
         const toolResult = await toolCalls[0].run();
         const serviceDetails = toolResult as z.infer<typeof ServiceDetailsSchema>;
@@ -169,7 +169,7 @@ const recommendServiceFlow = ai.defineFlow(
         };
     }
     
-    const output = response.output();
+    const {output} = result;
     if (!output) {
         // This can happen if the model decides to call a tool but the tool call fails
         // or if there's an issue with the model's response generation.
