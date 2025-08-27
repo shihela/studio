@@ -45,7 +45,7 @@ const services = [
       title: "Layanan Website",
       content: "We build professional websites to enhance your business credibility. Options include Company Profiles, E-commerce Stores, and Landing Pages.",
       price: "Starts from IDR 2,500,000",
-      url: "https://yukdigitalz.com/jasa-pembuatan-website-terbaik-dan-profesional",
+      url: "https://yukdigitalz.com/jasa-pembuatan-website-terbaik-dan-professional",
     },
     {
       title: "Layanan Ads",
