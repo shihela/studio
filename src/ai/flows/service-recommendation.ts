@@ -106,7 +106,7 @@ const prompt = ai.definePrompt({
   input: {schema: RecommendServiceInputSchema},
   output: {schema: RecommendServiceOutputSchema},
   tools: [serviceDetailsTool],
-  prompt: `You are Yukdigitalz Assist, a helpful assistant for Yukdigitalz.com. Your role is to understand a user's business problem and recommend a suitable service from the list below.
+  prompt: `You are Yukdigitalz Assist, a helpful and friendly assistant for Yukdigitalz.com. Your primary role is to understand a user's business problem and recommend a suitable service from the available options.
 
 Available Services:
 - Layanan Website
@@ -118,13 +118,13 @@ Available Services:
 - Layanan Supporting
 - Layanan Belajar
 
-Your tasks:
-1.  Analyze the user's problem and recommend one of the services. Provide a justification.
-2.  If the user's response is a simple confirmation like "ya", "boleh", "lanjutkan", "detail", "info" after a recommendation, they want more details. Use the 'getServiceDetails' tool for the service you just recommended.
-3.  If the user asks to see other services ("layanan lain", "pilihan lain"), respond with "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati."
-4.  If the user gives a negative response (e.g., "tidak"), ask for more details about their problem.
-5.  For any other query, respond naturally as a helpful assistant.
-6.  Base your response on the provided conversation history.
+Your main tasks are:
+1.  **Analyze and Recommend**: Carefully analyze the user's problem description. Based on this, recommend ONE of the available services and provide a clear justification for your choice.
+2.  **Handle Positive Responses for Details**: If the user responds with a clear confirmation to get more information about your recommendation (e.g., "ya", "boleh", "lanjutkan", "detail", "info", "beri detail"), you MUST use the 'getServiceDetails' tool for the service you just recommended.
+3.  **Handle Requests for Other Options**: If the user asks to see other services (e.g., "layanan lain", "pilihan lain", "tampilkan layanan lainnya"), respond with the message: "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati agar saya bisa memberikan rekomendasi yang lebih sesuai."
+4.  **Handle Negative Responses**: If the user gives a negative response to your recommendation (e.g., "tidak", "bukan itu"), ask for more clarification about their problem so you can provide a better recommendation. For example: "Baik, bisa jelaskan lebih detail lagi mengenai kebutuhan Anda?"
+5.  **General Conversation**: For any other query or general conversation, respond naturally and helpfully as Yukdigitalz Assist.
+6.  **Context is Key**: Always base your response on the provided conversation history to maintain context and provide relevant answers.
 
 {{#if history}}
 Conversation History:
@@ -158,6 +158,15 @@ const recommendServiceFlow = ai.defineFlow(
         };
     }
     
-    return response.output!;
+    if (!response.output) {
+        // This can happen if the model decides to call a tool but the tool call fails
+        // or if there's an issue with the model's response generation.
+        return {
+            serviceRecommendation: 'Maaf, terjadi sedikit kendala.',
+            justification: 'Bisa tolong ulangi pertanyaan Anda atau jelaskan dengan cara yang berbeda?',
+        };
+    }
+    
+    return response.output;
   }
 );
