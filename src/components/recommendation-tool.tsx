@@ -18,6 +18,20 @@ type Message = {
   rawContent: string;
 };
 
+const allServices = [
+    "Layanan Website",
+    "Layanan Ads",
+    "Layanan Redesain/Speed/SEO",
+    "Layanan Undangan Digital",
+    "Layanan Fullstack",
+    "Layanan Kustom Plugin",
+    "Layanan Supporting",
+    "Layanan Belajar",
+    "Portfolio",
+    "Pricing",
+    "Contact",
+];
+
 export function RecommendationTool() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -65,7 +79,29 @@ export function RecommendationTool() {
       if (result.success && result.data) {
         let content;
         let rawContent;
-        if (result.data.serviceDetails) {
+        if (result.data.justification.startsWith('Tentu, berikut adalah layanan lain')) {
+            rawContent = result.data.justification;
+            content = (
+                <Card className="bg-primary/10 border-primary/20">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-primary">
+                            <List className="h-6 w-6" />
+                            Pilihan Layanan
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                        <p className="text-muted-foreground">Silakan pilih salah satu layanan di bawah ini untuk mendapatkan informasi lebih detail.</p>
+                        <div className="flex flex-wrap gap-2">
+                            {allServices.map(service => (
+                                <Button key={service} variant="outline" size="sm" onClick={() => sendMessage(`Boleh, informasikan lebih detail tentang ${service}`)}>
+                                    {service}
+                                </Button>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            );
+        } else if (result.data.serviceDetails) {
              rawContent = `${result.data.serviceRecommendation}. ${result.data.justification}. Harganya ${result.data.serviceDetails.price}.`;
              content = (
                 <div className="space-y-2">
