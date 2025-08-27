@@ -1,23 +1,36 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useRef } from 'react';
 import { getRecommendation, type FormState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Lightbulb, LoaderCircle, Terminal } from 'lucide-react';
 
 export function RecommendationTool() {
   const [state, setState] = useState<FormState | null>(null);
   const [isPending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
       const result = await getRecommendation(formData);
       setState(result);
+      if (result.success) {
+        formRef.current?.reset();
+      }
     });
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (formRef.current) {
+        const formData = new FormData(formRef.current);
+        handleSubmit(formData);
+      }
+    }
   };
 
   return (
@@ -51,7 +64,7 @@ export function RecommendationTool() {
         </Card>
       )}
 
-      <form action={handleSubmit} className="space-y-4 fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-3xl p-4 bg-background">
+      <form ref={formRef} action={handleSubmit} className="space-y-4 fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-3xl p-4 bg-background">
         <div className="relative">
           <Textarea
             id="problemDescription"
@@ -59,6 +72,7 @@ export function RecommendationTool() {
             placeholder="Ketik pesan Anda di sini..."
             className="min-h-[50px] text-base pr-20"
             required
+            onKeyDown={handleKeyDown}
           />
           <Button type="submit" disabled={isPending} className="absolute right-2 top-1/2 -translate-y-1/2" size="lg">
               {isPending ? (
