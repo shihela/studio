@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Lightbulb, LoaderCircle, Terminal, Bot, User, Link } from 'lucide-react';
+import { Lightbulb, LoaderCircle, Terminal, Bot, User, Link, List } from 'lucide-react';
 import { Badge as BadgeComponent } from '@/components/ui/badge';
 
 
@@ -30,6 +30,7 @@ export function RecommendationTool() {
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [input, setInput] = useState('');
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -37,15 +38,14 @@ export function RecommendationTool() {
     }
   }, [messages]);
 
-  const handleSubmit = (formData: FormData) => {
-    const problemDescription = formData.get('problemDescription') as string;
-    if (!problemDescription.trim()) return;
+  const sendMessage = (messageContent: string) => {
+    if (!messageContent.trim()) return;
 
     const newUserMessage: Message = {
       id: Date.now(),
       sender: 'user',
-      content: problemDescription,
-      rawContent: problemDescription,
+      content: messageContent,
+      rawContent: messageContent,
     };
     setMessages(prev => [...prev, newUserMessage]);
 
@@ -53,6 +53,9 @@ export function RecommendationTool() {
         role: m.sender === 'user' ? 'user' : 'model',
         content: m.rawContent,
     }));
+    
+    const formData = new FormData();
+    formData.append('problemDescription', messageContent);
     formData.append('history', JSON.stringify(history));
 
     startTransition(async () => {
@@ -91,7 +94,7 @@ export function RecommendationTool() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-primary">
                     <Lightbulb className="h-6 w-6" />
-                    Our Recommendation
+                    Rekomendasi Kami
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -100,8 +103,18 @@ export function RecommendationTool() {
                     <p className="text-muted-foreground mt-1">{result.data.justification}</p>
                     </div>
                 </CardContent>
-                <CardFooter>
-                    <p className='text-sm text-muted-foreground'>Apakah layanan ini tepat untuk kami informasikan lebih detail?</p>
+                <CardFooter className="flex flex-col items-start gap-2">
+                    <p className='text-sm text-muted-foreground'>Apakah layanan ini yang Anda cari?</p>
+                     <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => sendMessage('Boleh, informasikan lebih detail')}>
+                            <Lightbulb className="h-4 w-4 mr-1" />
+                            Ya, Beri Detail
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => sendMessage('Tampilkan layanan lainnya')}>
+                             <List className="h-4 w-4 mr-1" />
+                            Layanan Lainnya
+                        </Button>
+                    </div>
                 </CardFooter>
                 </Card>
             );
@@ -131,17 +144,20 @@ export function RecommendationTool() {
 
       if (formRef.current) {
         formRef.current.reset();
+        setInput('');
       }
     });
+  }
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    sendMessage(input);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      if (formRef.current) {
-        const formData = new FormData(formRef.current);
-        handleSubmit(formData);
-      }
+      sendMessage(input);
     }
   };
 
@@ -187,7 +203,7 @@ export function RecommendationTool() {
         )}
       </div>
 
-      <form ref={formRef} action={handleSubmit} className="space-y-4 p-4 bg-background border-t">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 p-4 bg-background border-t">
         <div className="relative">
           <Textarea
             id="problemDescription"
@@ -195,6 +211,8 @@ export function RecommendationTool() {
             placeholder="Ketik pesan Anda di sini..."
             className="min-h-[50px] text-base pr-20"
             required
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isPending}
           />

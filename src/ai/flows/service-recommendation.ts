@@ -120,10 +120,11 @@ Available Services:
 
 Your tasks:
 1.  Analyze the user's problem and recommend one of the services. Provide a justification.
-2.  If the user's response is a simple confirmation like "ya", "boleh", "lanjutkan" after a recommendation, they want more details. Use the 'getServiceDetails' tool for the service you just recommended.
-3.  If the user gives a negative response (e.g., "tidak"), ask for more details about their problem.
-4.  For any other query, respond naturally as a helpful assistant.
-5.  Base your response on the provided conversation history.
+2.  If the user's response is a simple confirmation like "ya", "boleh", "lanjutkan", "detail", "info" after a recommendation, they want more details. Use the 'getServiceDetails' tool for the service you just recommended.
+3.  If the user asks to see other services ("layanan lain", "pilihan lain"), respond with "Tentu, silakan jelaskan kembali masalah Anda atau sebutkan layanan lain yang Anda minati."
+4.  If the user gives a negative response (e.g., "tidak"), ask for more details about their problem.
+5.  For any other query, respond naturally as a helpful assistant.
+6.  Base your response on the provided conversation history.
 
 {{#if history}}
 Conversation History:
@@ -144,10 +145,9 @@ const recommendServiceFlow = ai.defineFlow(
   },
   async input => {
     const response = await prompt(input);
-    const toolCalls = response.toolCalls;
-
-    if (toolCalls && toolCalls.length > 0 && toolCalls[0].name === 'getServiceDetails') {
-        const toolResult = await toolCalls[0].run();
+    
+    if (response.toolCalls && response.toolCalls.length > 0 && response.toolCalls[0].name === 'getServiceDetails') {
+        const toolResult = await response.toolCalls[0].run();
         const serviceDetails = toolResult as z.infer<typeof ServiceDetailsSchema>;
         return {
             serviceRecommendation: `Detail untuk ${serviceDetails.title}`,
