@@ -22,30 +22,10 @@ export function RecommendationTool() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-300">
-      <form action={handleSubmit} className="space-y-4">
-        <div>
-          <Label htmlFor="problemDescription" className="font-semibold text-lg">Describe Your Business Problem</Label>
-          <p className="text-sm text-muted-foreground mb-2">Tell us what you're struggling with, and we'll suggest the best service to help you grow.</p>
-          <Textarea
-            id="problemDescription"
-            name="problemDescription"
-            placeholder="e.g., 'My business needs an online presence to look more credible' or 'I want to reach more customers online but don't know how.'"
-            className="min-h-[120px] text-base"
-            required
-          />
-        </div>
-        <Button type="submit" disabled={isPending} className="w-full" size="lg">
-            {isPending ? (
-                <>
-                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                Getting Recommendation...
-                </>
-            ) : (
-                'Get Recommendation'
-            )}
-        </Button>
-      </form>
-
+      <div className="rounded-lg border bg-card text-card-foreground p-4 mb-4">
+        <p className="text-muted-foreground">Halo, saya Yukdigitalz Assist. Apakah ada yang bisa saya bantu?</p>
+      </div>
+      
       {state && !state.success && state.message && (
         <Alert variant="destructive">
             <Terminal className="h-4 w-4" />
@@ -70,6 +50,27 @@ export function RecommendationTool() {
             </CardContent>
         </Card>
       )}
+
+      <form action={handleSubmit} className="space-y-4 fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-3xl p-4 bg-background">
+        <div className="relative">
+          <Textarea
+            id="problemDescription"
+            name="problemDescription"
+            placeholder="Ketik pesan Anda di sini..."
+            className="min-h-[50px] text-base pr-20"
+            required
+          />
+          <Button type="submit" disabled={isPending} className="absolute right-2 top-1/2 -translate-y-1/2" size="lg">
+              {isPending ? (
+                  <>
+                  <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                  </>
+              ) : (
+                  'Kirim'
+              )}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }
