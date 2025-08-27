@@ -146,7 +146,7 @@ const recommendServiceFlow = ai.defineFlow(
     const response = await prompt(input);
     const toolCalls = response.toolCalls;
 
-    if (toolCalls.length > 0 && toolCalls[0].name === 'getServiceDetails') {
+    if (toolCalls && toolCalls.length > 0 && toolCalls[0].name === 'getServiceDetails') {
         const toolResult = await toolCalls[0].run();
         const serviceDetails = toolResult as z.infer<typeof ServiceDetailsSchema>;
         return {
