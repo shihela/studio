@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Lightbulb, LoaderCircle, Terminal, Bot, User, Badge } from 'lucide-react';
+import { Lightbulb, LoaderCircle, Terminal, Bot, User, Link } from 'lucide-react';
 import { Badge as BadgeComponent } from '@/components/ui/badge';
 
 
@@ -76,6 +76,12 @@ export function RecommendationTool() {
                         <p className="text-muted-foreground">{result.data.serviceDetails.content}</p>
                         <BadgeComponent variant="secondary">{result.data.serviceDetails.price}</BadgeComponent>
                     </CardContent>
+                    <CardFooter>
+                        <a href="https://yukdigitalz.com" target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
+                            <Link className="h-4 w-4" />
+                            Kunjungi Website Kami
+                        </a>
+                    </CardFooter>
                 </Card>
              );
         } else {
